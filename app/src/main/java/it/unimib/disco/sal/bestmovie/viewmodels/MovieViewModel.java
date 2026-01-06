@@ -11,7 +11,6 @@ import it.unimib.disco.sal.bestmovie.models.Movie;
 import it.unimib.disco.sal.bestmovie.models.MovieCreditsResponse;
 import it.unimib.disco.sal.bestmovie.models.MovieDescription;
 import it.unimib.disco.sal.bestmovie.models.MoviesResponse;
-import it.unimib.disco.sal.bestmovie.models.Resource;
 import it.unimib.disco.sal.bestmovie.repositories.MoviesRepository;
 
 public class MovieViewModel extends ViewModel {
@@ -19,13 +18,12 @@ public class MovieViewModel extends ViewModel {
     private MutableLiveData<List<Movie>> popularMovies, topRatedMovies, upcomingMovies, nowPlayingMovies;
     private MutableLiveData<MoviesResponse> searchMovieByTitleResponse;
     private MutableLiveData<AllGenreResponse> getAllMovieGenresResponse;
-    private LiveData<MoviesResponse> getMoviesSortedByResponse;
-    private LiveData<MovieDescription> movieDescriptionResponse;
-    private LiveData<MovieCreditsResponse> movieCreditsResponse;
-    private MoviesRepository moviesRepository;
+    private MutableLiveData<MoviesResponse> getMoviesSortedByResponse;
+    private MutableLiveData<MovieDescription> movieDescriptionResponse;
+    private MutableLiveData<MovieCreditsResponse> movieCreditsResponse;
 
     public MovieViewModel() {
-        moviesRepository = new MoviesRepository();
+        // Repository is accessed via Singleton instance
     }
 
     public LiveData<List<Movie>> getPopularMovies() {
@@ -61,36 +59,44 @@ public class MovieViewModel extends ViewModel {
     }
 
     public LiveData<MovieDescription> getMovieDescription(int movieID) {
-        moviesRepository.getInstance().getMovieDescription(movieID);
-        movieDescriptionResponse = moviesRepository.getInstance().getMovieDescriptionLiveData();
+        if (movieDescriptionResponse == null) {
+            movieDescriptionResponse = new MutableLiveData<>();
+        }
+        MoviesRepository.getInstance().getMovieDescription(movieID, movieDescriptionResponse);
         return movieDescriptionResponse;
     }
 
     public LiveData<MovieCreditsResponse> getMovieCredits(int movieID) {
-        moviesRepository.getInstance().getMovieCredits(movieID);
-        movieCreditsResponse = moviesRepository.getInstance().getMovieCreditsLiveData();
+        if (movieCreditsResponse == null) {
+            movieCreditsResponse = new MutableLiveData<>();
+        }
+        MoviesRepository.getInstance().getMovieCredits(movieID, movieCreditsResponse);
         return movieCreditsResponse;
     }
 
     public LiveData<MoviesResponse> searchMoviesByTitle(String searchTerm){
-        if(searchTerm != null && !searchTerm.isEmpty()){
-            MoviesRepository.getInstance().searchMovieByTitle(searchTerm);
-            searchMovieByTitleResponse = MoviesRepository.getInstance().getSearchMovieByTitleResponseLiveData();
-            return searchMovieByTitleResponse;
-        }else{
-            return null;
+        if (searchMovieByTitleResponse == null) {
+            searchMovieByTitleResponse = new MutableLiveData<>();
         }
+        if(searchTerm != null && !searchTerm.isEmpty()){
+            MoviesRepository.getInstance().searchMovieByTitle(searchTerm, searchMovieByTitleResponse);
+        }
+        return searchMovieByTitleResponse;
     }
 
     public LiveData<AllGenreResponse> getAllMovieGenres(){
-        moviesRepository.getAllMovieGenres();
-        getAllMovieGenresResponse = moviesRepository.getAllMovieGenresLiveData();
+        if (getAllMovieGenresResponse == null) {
+            getAllMovieGenresResponse = new MutableLiveData<>();
+            MoviesRepository.getInstance().getAllMovieGenres(getAllMovieGenresResponse);
+        }
         return getAllMovieGenresResponse;
     }
 
     public LiveData<MoviesResponse> filterMoviesBy(String filter, String genres){
-        MoviesRepository.getInstance().getMoviesSortedBy(filter, genres);
-        getMoviesSortedByResponse = MoviesRepository.getInstance().getMoviesSortedByResponseLiveData();
+        if (getMoviesSortedByResponse == null) {
+            getMoviesSortedByResponse = new MutableLiveData<>();
+        }
+        MoviesRepository.getInstance().getMoviesSortedBy(filter, genres, getMoviesSortedByResponse);
         return getMoviesSortedByResponse;
     }
 

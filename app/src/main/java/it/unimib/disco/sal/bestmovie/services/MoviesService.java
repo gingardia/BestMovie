@@ -43,7 +43,7 @@ public interface MoviesService {
     @GET("search/movie")
     Call<MoviesResponse> searchMovieByTitle(@Query("api_key") String apiKey,
                                             @Query("language") String language,
-                                            @Query("query") String videos);
+                                            @Query("query") String query);
 
     @GET("genre/movie/list")
     Call<AllGenreResponse> getAllMovieGenres(@Query("api_key") String apiKey,

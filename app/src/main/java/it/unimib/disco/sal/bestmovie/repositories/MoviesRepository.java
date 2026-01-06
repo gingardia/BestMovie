@@ -21,13 +21,9 @@ public class MoviesRepository {
 
     private static final String TAG = "MoviesRepository";
     private static MoviesRepository instance;
-    private MoviesService moviesService;
-    private MutableLiveData<MovieDescription> movieDescriptionLiveDataResponse;
-    private MutableLiveData<MoviesResponse> searchMovieByTitleResponse, getMoviesSortedByResponse;
-    private MutableLiveData<AllGenreResponse> getAllMovieGenresResponse;
-    private MutableLiveData<MovieCreditsResponse> movieCreditsLiveDataResponse;
+    private final MoviesService moviesService;
 
-    public MoviesRepository() {
+    private MoviesRepository() {
         Retrofit retrofit = new Retrofit.Builder().baseUrl(Constants.MOVIE_API_BASE_URL).addConverterFactory(GsonConverterFactory.create()).build();
         moviesService = retrofit.create(MoviesService.class);
     }
@@ -107,7 +103,7 @@ public class MoviesRepository {
     }
 
     public void getNowPlayingMovies(MutableLiveData<List<Movie>> movies) {
-        Call<MoviesResponse> call = moviesService.getNowPlayingMovies(Constants.MOVIE_API_KEY, Constants.LANGUAGE, Constants.region);
+        Call<MoviesResponse> call = moviesService.getNowPlayingMovies(Constants.MOVIE_API_KEY, Constants.LANGUAGE, Constants.REGION);
 
         call.enqueue(new Callback<MoviesResponse>() {
 
@@ -128,8 +124,7 @@ public class MoviesRepository {
         });
     }
 
-    public void getMovieDescription(int movieID) {
-        movieDescriptionLiveDataResponse = new MutableLiveData<>();
+    public void getMovieDescription(int movieID, MutableLiveData<MovieDescription> movieDescriptionLiveDataResponse) {
         Call<MovieDescription> call = moviesService.getMovieDescription(movieID, Constants.MOVIE_API_KEY, Constants.LANGUAGE, Constants.VIDEOS);
 
         call.enqueue(new Callback<MovieDescription>() {
@@ -149,8 +144,7 @@ public class MoviesRepository {
         });
     }
 
-    public void getMovieCredits(int movieID) {
-        movieCreditsLiveDataResponse = new MutableLiveData<>();
+    public void getMovieCredits(int movieID, MutableLiveData<MovieCreditsResponse> movieCreditsLiveDataResponse) {
         Call<MovieCreditsResponse> call = moviesService.getMovieCredits(movieID, Constants.MOVIE_API_KEY, Constants.LANGUAGE);
 
         call.enqueue(new Callback<MovieCreditsResponse>() {
@@ -170,8 +164,7 @@ public class MoviesRepository {
         });
     }
 
-    public void searchMovieByTitle(String searchQuery) {
-        searchMovieByTitleResponse = new MutableLiveData<>();
+    public void searchMovieByTitle(String searchQuery, MutableLiveData<MoviesResponse> searchMovieByTitleResponse) {
         Call<MoviesResponse> call = moviesService.searchMovieByTitle(Constants.MOVIE_API_KEY, Constants.LANGUAGE, searchQuery);
 
         call.enqueue(new Callback<MoviesResponse>() {
@@ -191,8 +184,7 @@ public class MoviesRepository {
         });
     }
 
-    public void getAllMovieGenres(){
-        getAllMovieGenresResponse = new MutableLiveData<>();
+    public void getAllMovieGenres(MutableLiveData<AllGenreResponse> getAllMovieGenresResponse){
         moviesService.getAllMovieGenres(Constants.MOVIE_API_KEY,Constants.LANGUAGE).enqueue(new Callback<AllGenreResponse>() {
             @Override
             public void onResponse(Call<AllGenreResponse> call, @NotNull Response<AllGenreResponse> response) {
@@ -211,8 +203,7 @@ public class MoviesRepository {
         });
     }
 
-    public void getMoviesSortedBy(String filter, String genres){
-        getMoviesSortedByResponse = new MutableLiveData<>();
+    public void getMoviesSortedBy(String filter, String genres, MutableLiveData<MoviesResponse> getMoviesSortedByResponse){
         Call<MoviesResponse> call = moviesService.getMoviesSortedBy(Constants.MOVIE_API_KEY, Constants.LANGUAGE, genres, filter);
 
         call.enqueue(new Callback<MoviesResponse>() {
@@ -232,24 +223,6 @@ public class MoviesRepository {
         });
     }
         
-    public MutableLiveData<MovieDescription> getMovieDescriptionLiveData() {
-        return movieDescriptionLiveDataResponse;
-    }
 
-    public MutableLiveData<MovieCreditsResponse> getMovieCreditsLiveData() {
-        return movieCreditsLiveDataResponse;
-    }
-
-    public MutableLiveData<MoviesResponse> getSearchMovieByTitleResponseLiveData(){
-        return searchMovieByTitleResponse;
-    }
-
-    public MutableLiveData<AllGenreResponse> getAllMovieGenresLiveData(){
-        return getAllMovieGenresResponse;
-    }
-
-    public MutableLiveData<MoviesResponse> getMoviesSortedByResponseLiveData(){
-        return getMoviesSortedByResponse;
-    }
 
 }
